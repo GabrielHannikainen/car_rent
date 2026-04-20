@@ -1,0 +1,159 @@
+<?php
+include("config.php");
+?>
+<!doctype html>
+<html lang="et">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Autorent</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- css -->
+    <style>
+        .hero-box {
+            background-color: #f8f9fa; 
+            border-radius: 15px;      
+            padding: 50px;            
+            border: 1px solid #dee2e6; 
+        }
+        .hero-img {
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 70%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg bg-white border-bottom">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">Autorent</a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="#">Avaleht</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Autod</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Hinnad</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Kontakt</a></li>
+                </ul>
+
+                <form class="d-flex" role="search">
+                    <div class="input-group">
+                        <input class="form-control" type="search" placeholder="Otsi autot" name="search">
+                        <button class="btn btn-outline-secondary" type="submit">
+                            <i class="bi bi-search"></i>  
+                       </button>
+                    </div>
+                </form>
+                
+                <a href="admin/login.php" class="btn btn-dark">Login</a>
+                
+            </div>
+        </div>
+    </nav>
+    <!-- Hero -->
+     
+     <?php
+    //  $paring = 'SELECT * FROM cars';
+    //  if (isset($_GET["search"])) {
+    // $otsi = $_GET["search"];
+    // $paring = .= ' WHERE mark LIKE "'. $otsi
+
+
+    //  }
+     ?>
+    <div class="container my-5">
+        <div class="hero-box">
+            <div class="row align-items-center">
+                <div class="col-md-5">
+                    <h1 class="display-5 fw-bold mb-3">Rendi auto soodsalt</h1>
+                    <p class="lead text-muted">Lai valik usaldusväärseid autosid igaks olukorraks.</p>
+                    <button class="btn btn-dark btn-lg mt-3 px-4" type="button">Vaata autosid</button>
+                </div>
+                <div class="col-md-7">
+                     <img src="https://loremflickr.com/600/350/car" class="hero-img" alt="Auto pilt">
+                </div>
+                <form action="/search" method="GET">
+  <input type="text" name="q" placeholder="Search...">
+  <button type="submit">Go</button>
+</form>
+            </div>
+        </div>
+    </div>
+    <?php
+$paring = 'SELECT * FROM cars'; 
+if (isset($_GET["search"])) {
+  $otsi = $_GET["search"];
+
+  $paring .= ' WHERE mark LIKE "%'.$otsi.'%"'; 
+}
+$paring .= ' LIMIT 12'; 
+$valjund = mysqli_query($yhendus, $paring);
+?>
+       <!-- autode kaardid -->
+ <div class="container">
+
+  <?php
+  // Vea teade
+    if ($result=mysqli_query($yhendus,$paring)){
+      $rowcount=mysqli_num_rows($result);
+      if ($rowcount == 0) {
+       echo '
+       <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        Otsitud autot ei leitud
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+       ';
+      }
+    }
+  ?>
+
+
+
+
+  <div class="row">
+    <?php
+while($rida = mysqli_fetch_row($valjund)){ 
+    ?>
+    <!-- kaart --> 
+    <div class="col-sm-3">
+      <div class="card my-2" style="width: 19rem;">
+        <img src="https://loremflickr.com/600/350/<?php echo $rida[1]; ?>" class="card-img-top" alt="auto">
+        <div class="card-body">
+          <div class="row">
+            <div class="col"><h5 class="card-title"><?php echo $rida[1]; ?></h5></div>
+            <div class="col text-end"><i class="bi bi-heart"></i></div>
+          </div>
+          
+          <p class="card-text text-secondary"><?php echo $rida[2]; ?></p>
+          <p class="card-text">
+          Mootor: <?php echo $rida[3]; ?><br>
+          Kütus: <?php echo $rida[4]; ?><br>
+          Hind: <?php echo $rida[5]; ?>€/päev</p>
+          <a href="car.php?id=<?php echo $rida[0]; ?>" class="btn btn-dark w-100">Rendi</a>
+        </div>
+      </div>
+    </div>
+    <!-- /kaart -->
+   <?php } ?>
+
+<div class="container d-flex justify-content-center my-5">
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li class="page-item"><a class="page-link text-dark bg-light" href="#">Eelmine</a></li>
+                <li class="page-item active"><a class="page-link bg-dark border-dark text-white" href="#">1</a></li>
+                <li class="page-item"><a class="page-link text-dark" href="#">2</a></li>
+                <li class="page-item"><a class="page-link text-dark" href="#">3</a></li>
+                <li class="page-item"><a class="page-link text-dark" href="#">Järgmine</a></li>
+            </ul>
+        </nav>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
